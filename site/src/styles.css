@@ -161,3 +161,5 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.04em}h1,h2{
 .prompt-list strong{font:800 22px/1.2 var(--display);letter-spacing:-.04em;text-transform:uppercase;color:var(--white)}
 .endpoint-table a{color:var(--cyan)}
 @media(max-width:900px){.endpoint-card{box-shadow:8px 8px 0 rgba(143,140,255,.28)}}
+
+.form-status-success,.form-status-success strong,.form-status-success p{color:#070914}

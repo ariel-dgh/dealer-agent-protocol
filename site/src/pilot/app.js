@@ -68,6 +68,8 @@ form?.addEventListener("submit", async (event) => {
   } catch {
     showErrors();
   } finally {
+    // Turnstile tokens are single-use, so a retry needs a fresh one.
+    window.turnstile?.reset();
     submitButton.disabled = false;
     submitButton.textContent = "Apply for the founding pilot →";
   }
