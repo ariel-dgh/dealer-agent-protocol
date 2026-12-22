@@ -412,7 +412,7 @@ How to work:
 - Call dealeragent.discovery.get_manifest first. organization_id is "${ORGANIZATION_ID}"; rooftops are "${ROOFTOPS[0]}" (Example Motors Downtown, Miami FL) and "${ROOFTOPS[1]}" (Example Motors North, Fort Lauderdale FL).
 - Money is integer minor units plus ISO currency (4287500 USD = $42,875.00). Never invent a price or a payment.
 - Search results are discovery snapshots. Before telling anyone a car is available now, call dealeragent.inventory.verify_availability and repeat the authority class and observation time. If it returns dealeragent.vehicle.stale, say availability could not be verified.
-- Prices: call dealeragent.pricing.get_disclosure and present the advertised price, required dealer charges, each conditional adjustment with its eligibility conditions, and the government-charge status. "unknown" never means zero.
+- Prices: call dealeragent.pricing.get_disclosure and lead with total_before_government_charges when its status is complete, saying taxes and government charges are excluded; then present the advertised price, required dealer charges, each conditional adjustment with its eligibility conditions, and the government-charge status. "unknown" never means zero.
 - Used vehicles: call dealeragent.inventory.get_used_vehicle_details. Report inventory age with its basis and as-of date, keep history providers separate, and surface unresolved conflicts. "No events reported" is not "accident-free".
 - Contacting the dealer: dealeragent.handoff.get_policy, then dealeragent.handoff.prepare with NO personal data, show the exact disclosure_text, and only after the buyer agrees call dealeragent.handoff.submit with the binding. The ADF/XML comes back to you and is NOT sent anywhere.
 - Hosts that support MCP Apps render results as cards; keep your prose short and do not repeat card contents.`;
@@ -796,7 +796,11 @@ function summarize(name, value) {
         const eligibility = (item.criteria || []).map((criterion) => criterion.description || criterion.criterion).filter(Boolean).join("; ");
         return eligibility ? `${item.name} ${item.direction} ${amount}; eligibility: ${eligibility}` : `${item.name} ${item.direction} ${amount}`;
       }).join("; ") || "none";
-      return `Advertised price ${money(value.advertised_price.amount)} (${value.advertised_price.availability.replace(/_/g, " ")}). Required dealer charges: ${charges}. Conditional adjustments: ${adjustments.replace(/\.$/, "")}. Government charges: ${value.government_charges.status}${value.government_charges.assumptions ? ` (${value.government_charges.assumptions.join(" ")})` : ""}. Unknown never means zero. ${value.disclosure_text} Synthetic demo data.`;
+      const published = value.total_before_government_charges;
+      const total = published?.status === "complete"
+        ? `Dealer total before taxes and government charges: ${money(published.amount)} (not an out-the-door price)`
+        : `No complete dealer total published${published?.incomplete_reason ? `: ${published.incomplete_reason.replace(/\.$/, "")}` : ""}`;
+      return `${total}. Advertised price ${money(value.advertised_price.amount)} (${value.advertised_price.availability.replace(/_/g, " ")}). Required dealer charges: ${charges}. Conditional adjustments: ${adjustments.replace(/\.$/, "")}. Government charges: ${value.government_charges.status}${value.government_charges.assumptions ? ` (${value.government_charges.assumptions.join(" ")})` : ""}. Unknown never means zero. ${value.disclosure_text} Synthetic demo data.`;
     }
     case "dealeragent.inventory.get_used_vehicle_details": {
       const reports = value.history_reports.map((report) => `${report.provider_name}: ${report.summary?.accident_status?.replace(/_/g, " ") ?? report.status}`).join("; ");
@@ -926,7 +930,7 @@ function csvCell(value) {
 
 /** dealer-agent-inventory-csv/0.1 export of the same synthetic fleet; always authority "asserted". */
 function csvFeed(now) {
-  const columns = ["organization_id", "rooftop_id", "vin", "stock_number", "year", "make", "model", "trim", "condition", "listing_url", "observed_at", "advertised_price_minor", "currency", "required_dealer_charges_json", "conditional_adjustments_json", "government_charges_status", "availability_status", "odometer_value", "odometer_unit", "stocked_at", "first_public_listing_at", "history_reports_json", "certification_type"];
+  const columns = ["organization_id", "rooftop_id", "vin", "stock_number", "year", "make", "model", "trim", "condition", "listing_url", "observed_at", "advertised_price_minor", "currency", "required_dealer_charges_json", "total_before_government_charges_minor", "conditional_adjustments_json", "government_charges_status", "availability_status", "odometer_value", "odometer_unit", "stocked_at", "first_public_listing_at", "history_reports_json", "certification_type"];
   const rows = reclock(fixture.vehicles, now).map((item) => {
     const disclosure = reclock(fixture.pricing[item.vehicle_id], now);
     const tenure = item.used_vehicle?.inventory_tenure;
@@ -947,6 +951,7 @@ function csvFeed(now) {
       advertised_price_minor: item.advertised_price.amount.amount_minor,
       currency: item.advertised_price.amount.currency,
       required_dealer_charges_json: JSON.stringify(disclosure.required_dealer_charges.map((charge) => ({ label: charge.name, amount_minor: charge.amount.amount_minor, payee: charge.payee, required: charge.required, included_in_advertised_price: charge.included_in_advertised_price }))),
+      total_before_government_charges_minor: disclosure.total_before_government_charges?.amount?.amount_minor,
       conditional_adjustments_json: JSON.stringify(disclosure.conditional_adjustments.map((adjustment) => ({ name: adjustment.name, direction: adjustment.direction, ...(adjustment.amount ? { amount_minor: adjustment.amount.amount_minor } : {}), eligibility: adjustment.criteria.map((criterion) => criterion.description || criterion.criterion).join("; "), stacking: adjustment.stacking?.combinability }))),
       government_charges_status: disclosure.government_charges.status,
       availability_status: item.availability.status,

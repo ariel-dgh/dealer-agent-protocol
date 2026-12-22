@@ -23,6 +23,10 @@
       "properties": {
         "charge_id": { "$ref": "common.schema.json#/$defs/identifier" },
         "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "charge_type": {
+          "type": "string",
+          "enum": ["document_processing", "electronic_filing", "installed_item", "dealer_price_adjustment", "other"]
+        },
         "amount": { "$ref": "common.schema.json#/$defs/nonNegativeMoney" },
         "payee": { "type": "string", "enum": ["dealer", "dealer_vendor", "other"] },
         "included_in_advertised_price": { "type": "boolean" },
@@ -125,6 +129,20 @@
         "provenance": { "$ref": "common.schema.json#/$defs/provenance" }
       }
     },
+    "totalBeforeGovernmentCharges": {
+      "description": "Dealer-attested price any buyer can pay before taxes and government charges. Not an out-the-door total or a jurisdiction-defined total price.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["complete", "incomplete"] },
+        "amount": { "$ref": "common.schema.json#/$defs/nonNegativeMoney" },
+        "incomplete_reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "if": { "properties": { "status": { "const": "complete" } }, "required": ["status"] },
+      "then": { "required": ["amount"], "not": { "required": ["incomplete_reason"] } },
+      "else": { "required": ["incomplete_reason"], "not": { "required": ["amount"] } }
+    },
     "pricingDisclosure": {
       "type": "object",
       "additionalProperties": false,
@@ -140,6 +158,7 @@
         "rooftop_id": { "$ref": "common.schema.json#/$defs/identifier" },
         "advertised_price": { "$ref": "#/$defs/advertisedPrice" },
         "required_dealer_charges": { "type": "array", "items": { "$ref": "#/$defs/dealerCharge" } },
+        "total_before_government_charges": { "$ref": "#/$defs/totalBeforeGovernmentCharges" },
         "conditional_adjustments": { "type": "array", "items": { "$ref": "#/$defs/conditionalAdjustment" } },
         "government_charges": { "$ref": "#/$defs/governmentCharges" },
         "disclosure_completeness": {

@@ -8,7 +8,10 @@ All notable changes to Dealer Agent Protocol are recorded here.
 - Lead forms fail closed without the EMAIL binding or TURNSTILE_SECRET, use a per-IP Durable Object rate limit, verify Turnstile server-side, keep the honeypot, cap field lengths, and send mail only to a server-fixed inbox plus the validated applicant address.
 - Pricing disclosure summaries no longer garble conditional-offer eligibility text.
 - Added `docs/quickstart-developers.md` for AI agent developers. The public demo host is `https://demo.dealeragentprotocol.com/mcp`.
-
+- Proposed an optional `total_before_government_charges`: a dealer-attested price
+  any buyer can pay before taxes and government charges. It must equal its
+  itemized parts, or be marked incomplete with no amount. Added `charge_type`,
+  the matching CSV column, client helpers, a fourth One Price vector, and tests.
 - Deployed the first dealer-backed Gateway pilot at
   `https://mcp.dealeragentgateway.com/dealers/howard-bentley/mcp` using the authorized daily retail feed
   of a Buick GMC dealer in Alabama, public-safe field filtering, rate limiting,

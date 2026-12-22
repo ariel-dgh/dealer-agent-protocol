@@ -47,6 +47,7 @@ class DealerComCsvAdapter:
         header_overrides: Optional[Mapping[str, str]] = None,
         required_dealer_charges: Optional[List[dict]] = None,
         default_odometer_unit: Optional[str] = None,
+        dealer_attests_charges_complete: bool = False,
     ) -> None:
         self.organization_id = organization_id
         self.rooftop_id = rooftop_id
@@ -56,6 +57,24 @@ class DealerComCsvAdapter:
         if default_odometer_unit not in {None, "mi", "km"}:
             raise ValueError("default_odometer_unit must be mi, km, or None")
         self.default_odometer_unit = default_odometer_unit
+        self.dealer_attests_charges_complete = dealer_attests_charges_complete
+        if dealer_attests_charges_complete:
+            for charge in self.required_dealer_charges:
+                if type(charge.get("amount_minor")) is not int or charge["amount_minor"] < 0:
+                    raise ValueError("a complete total requires a non-negative integer amount for every charge")
+                if type(charge.get("included_in_advertised_price")) is not bool:
+                    raise ValueError("a complete total requires included_in_advertised_price for every charge")
+                if charge.get("currency", currency) != currency:
+                    raise ValueError("a complete total requires one currency")
+
+    def _total_minor(self, advertised_minor: int) -> str:
+        if not self.dealer_attests_charges_complete:
+            return ""
+        return str(advertised_minor + sum(
+            charge["amount_minor"]
+            for charge in self.required_dealer_charges
+            if not charge["included_in_advertised_price"]
+        ))
 
     def convert(self, source: str) -> List[Dict[str, str]]:
         reader = csv.DictReader(StringIO(source))
@@ -163,6 +182,7 @@ class DealerComCsvAdapter:
             "advertised_price_minor": str(int(minor)),
             "currency": self.currency,
             "required_dealer_charges_json": json.dumps(self.required_dealer_charges, separators=(",", ":")),
+            "total_before_government_charges_minor": self._total_minor(int(minor)),
             "conditional_adjustments_json": "[]",
             "government_charges_status": "unknown",
             "availability_status": status,

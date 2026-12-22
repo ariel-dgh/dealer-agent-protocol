@@ -245,12 +245,14 @@ An inventory disclosure separates:
 
 - `advertised_price`;
 - `required_dealer_charges`;
+- `total_before_government_charges`, when the dealer attests it is complete;
 - `conditional_adjustments` with eligibility and stacking rules; and
 - `government_charges` marked unknown, estimated, calculated, or not
   applicable.
 
-An inventory pricing disclosure is not a personalized quote or an
-out-the-door total. A client [DAP-CORE-037] MUST NOT present it as one when buyer-specific or
+A complete total before government charges is a price any buyer can pay before
+taxes and government charges. An inventory pricing disclosure is still not a
+personalized quote or an out-the-door total. A client [DAP-CORE-037] MUST NOT present it as one when buyer-specific or
 jurisdiction-specific amounts remain unknown.
 
 ## 10. No system access; customer data only through consented handoff

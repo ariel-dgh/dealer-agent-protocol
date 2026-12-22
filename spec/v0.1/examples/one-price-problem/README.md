@@ -16,5 +16,6 @@ Each vector below gives the same kind of shopper question, an unsafe scalar answ
 | [`01-conditional-incentive.json`](01-conditional-incentive.json) | Best-case rebate presented to everyone | Keep the advertised price separate and state the condition. |
 | [`02-required-charge-not-included.json`](02-required-charge-not-included.json) | Mandatory documentation fee omitted | Itemize the charge and say it is additional. |
 | [`03-government-charges-unknown.json`](03-government-charges-unknown.json) | Unknown taxes treated as zero | Say they are not calculated until buyer facts are known. |
+| [`04-complete-dealer-total.json`](04-complete-dealer-total.json) | Dealer total called out-the-door, or lowered by a rebate | State the attested total and say taxes and government charges are excluded. |
 
 Run `python3 scripts/validate_artifacts.py` to validate their invariants.

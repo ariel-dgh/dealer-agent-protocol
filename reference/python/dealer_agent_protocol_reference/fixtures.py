@@ -6,6 +6,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
+from .pricing import build_total
 from .used_vehicle import inventory_age_days
 
 
@@ -118,29 +119,37 @@ def _pricing(vehicle: Dict[str, Any], now: datetime, stale: bool = False) -> Dic
     state = "stale" if stale else "current"
     price = deepcopy(vehicle["advertised_price"])
     price["valid_until"] = _ts(valid_until)
+    charges = [
+        {
+            "charge_id": "charge.documentation",
+            "name": "Documentation charge",
+            "charge_type": "document_processing",
+            "amount": {"amount_minor": 99500, "currency": "USD"},
+            "payee": "dealer",
+            "included_in_advertised_price": True,
+            "taxable_status": "jurisdiction_dependent",
+            "required": True,
+            "provenance": _provenance(
+                "dealer-pricing-system",
+                "authoritative_dealer_system",
+                observed,
+                "documentation-charge",
+            ),
+        }
+    ]
     return {
         "disclosure_id": f"pricing.{vehicle['vehicle_id']}",
         "vehicle_id": vehicle["vehicle_id"],
         "organization_id": vehicle["organization_id"],
         "rooftop_id": vehicle["rooftop_id"],
         "advertised_price": price,
-        "required_dealer_charges": [
-            {
-                "charge_id": "charge.documentation",
-                "name": "Documentation charge",
-                "amount": {"amount_minor": 99500, "currency": "USD"},
-                "payee": "dealer",
-                "included_in_advertised_price": True,
-                "taxable_status": "jurisdiction_dependent",
-                "required": True,
-                "provenance": _provenance(
-                    "dealer-pricing-system",
-                    "authoritative_dealer_system",
-                    observed,
-                    "documentation-charge",
-                ),
-            }
-        ],
+        "required_dealer_charges": charges,
+        "total_before_government_charges": build_total(
+            price,
+            charges,
+            dealer_attests_complete=not stale,
+            incomplete_reason="The price observation is stale." if stale else None,
+        ),
         "conditional_adjustments": [
             {
                 "adjustment_id": "incentive.military",

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "reference" / "python"))
 
 from dealer_agent_protocol_reference import fixtures  # noqa: E402
+from dealer_agent_protocol_reference.pricing import build_total  # noqa: E402
 from dealer_agent_protocol_reference.schema_store import SchemaStore  # noqa: E402
 
 OUTPUT = ROOT / "deployment" / "cloudflare" / "demo-fixture.json"
@@ -101,6 +102,29 @@ def main() -> int:
                 "history_report_status": "available",
                 "certification_type": details["certification"]["type"],
             }
+
+    # One vehicle advertises a price that excludes required charges, so the
+    # dealer total differs from the advertised price.
+    vehicle_id = "veh.2026-004"
+    vehicle = next(item for item in data["vehicles"] if item["vehicle_id"] == vehicle_id)
+    disclosure = data["pricing"][vehicle_id]
+    for price in (vehicle["advertised_price"], disclosure["advertised_price"]):
+        price["includes_required_dealer_charges"] = False
+    documentation = disclosure["required_dealer_charges"][0]
+    documentation["included_in_advertised_price"] = False
+    package = deepcopy(documentation)
+    package.update(
+        {
+            "charge_id": "charge.protection-package",
+            "name": "Installed protection package",
+            "charge_type": "installed_item",
+            "amount": {"amount_minor": 149500, "currency": "USD"},
+        }
+    )
+    disclosure["required_dealer_charges"].append(package)
+    disclosure["total_before_government_charges"] = build_total(
+        disclosure["advertised_price"], disclosure["required_dealer_charges"], dealer_attests_complete=True
+    )
 
     # Give the extended fleet varied inventory tenure so age filters do something.
     for index, vehicle in enumerate(data["vehicles"]):

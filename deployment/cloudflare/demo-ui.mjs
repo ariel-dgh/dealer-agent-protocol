@@ -111,9 +111,10 @@ const RUNTIME = `
     var amt=c.amount_status&&c.amount_status!=="known"?c.amount_status:money(c.amount);
     return el("tr",{},[el("td",{},[el("div",{text:c.name}),el("div",{class:"sub",text:meta.join(" · ")})]),el("td",{class:"num",text:(kind==="adjust"&&c.direction==="discount"&&c.amount?"−":"")+amt})])})}
   function renderPricing(d){
-    var p=d.advertised_price||{};var gov=d.government_charges||{};var comp=d.disclosure_completeness||{};
+    var p=d.advertised_price||{};var tot=d.total_before_government_charges||{};var gov=d.government_charges||{};var comp=d.disclosure_completeness||{};
     var root=el("div",{},[el("h1",{text:"Pricing disclosure"}),el("p",{class:"sub mono",text:(d.vehicle_id||"")+" · "+(d.rooftop_id||"")}),
       el("div",{class:"card"},[el("div",{class:"row"},[el("div",{},[el("strong",{text:"Advertised price"}),el("div",{class:"sub",text:(p.availability||"").replace(/_/g," ")+" · "+(p.includes_required_dealer_charges?"includes":"excludes")+" required dealer charges"})]),el("div",{class:"price",text:money(p.amount)})])]),
+      el("div",{class:"card"},[el("div",{class:"row"},[el("div",{},[el("strong",{text:"Dealer total"}),el("div",{class:"sub",text:tot.status==="complete"?"before taxes and government charges":tot.incomplete_reason||"Not published"})]),el("div",{class:"price",text:tot.status==="complete"?money(tot.amount):"Incomplete"})])]),
       el("h2",{text:"Required dealer charges"}),el("table",{},[el("tbody",{},componentRows(d.required_dealer_charges,"charge").length?componentRows(d.required_dealer_charges,"charge"):[el("tr",{},[el("td",{class:"sub",text:"None disclosed"})])])]),
       el("h2",{text:"Conditional adjustments"}),el("table",{},[el("tbody",{},componentRows(d.conditional_adjustments,"adjust").length?componentRows(d.conditional_adjustments,"adjust"):[el("tr",{},[el("td",{class:"sub",text:"None disclosed"})])])]),
       el("h2",{text:"Government charges"}),el("div",{class:"card"},[el("div",{},[el("span",{class:"badge "+(gov.status==="calculated"?"b-ok":gov.status==="unknown"?"b-warn":"b-dim"),text:gov.status||"unknown"})," ",gov.total?el("strong",{text:money(gov.total)}):el("span",{class:"sub",text:"No amount: unknown never means zero."})]),gov.assumptions&&gov.assumptions.length?el("div",{class:"sub",text:gov.assumptions.join(" ")}):null])

@@ -200,6 +200,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -220,6 +221,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 1699500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -339,6 +347,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -359,6 +368,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 4199500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -478,6 +494,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -498,6 +515,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 2349500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -617,6 +641,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -637,6 +662,10 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "incomplete_reason": "The price observation is stale.",
+        "status": "incomplete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -756,6 +785,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -776,6 +806,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 3349500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -895,6 +932,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -915,6 +953,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 4049500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1034,6 +1079,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1054,6 +1100,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 4287500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1173,6 +1226,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1193,6 +1247,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 3975000,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1209,7 +1270,7 @@
           "currency": "USD"
         },
         "availability": "generally_available",
-        "includes_required_dealer_charges": true,
+        "includes_required_dealer_charges": false,
         "valid_until": "2026-10-25T12:57:00Z"
       },
       "conditional_adjustments": [
@@ -1312,8 +1373,34 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
-          "included_in_advertised_price": true,
+          "charge_type": "document_processing",
+          "included_in_advertised_price": false,
           "name": "Documentation charge",
+          "payee": "dealer",
+          "provenance": {
+            "authority_status": "authoritative",
+            "sources": [
+              {
+                "authority": "authoritative_dealer_system",
+                "observed_at": "2026-10-25T11:57:00Z",
+                "source_name": "dealer-pricing-system",
+                "source_record_id": "documentation-charge"
+              }
+            ],
+            "transformed_at": "2026-10-25T11:57:01Z"
+          },
+          "required": true,
+          "taxable_status": "jurisdiction_dependent"
+        },
+        {
+          "amount": {
+            "amount_minor": 149500,
+            "currency": "USD"
+          },
+          "charge_id": "charge.protection-package",
+          "charge_type": "installed_item",
+          "included_in_advertised_price": false,
+          "name": "Installed protection package",
           "payee": "dealer",
           "provenance": {
             "authority_status": "authoritative",
@@ -1332,6 +1419,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 3898500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1451,6 +1545,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1471,6 +1566,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 3395000,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1590,6 +1692,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1610,6 +1713,13 @@
         }
       ],
       "rooftop_id": "roof.downtown",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 2899000,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1729,6 +1839,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1749,6 +1860,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 5249500,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -1868,6 +1986,7 @@
             "currency": "USD"
           },
           "charge_id": "charge.documentation",
+          "charge_type": "document_processing",
           "included_in_advertised_price": true,
           "name": "Documentation charge",
           "payee": "dealer",
@@ -1888,6 +2007,13 @@
         }
       ],
       "rooftop_id": "roof.north",
+      "total_before_government_charges": {
+        "amount": {
+          "amount_minor": 4495000,
+          "currency": "USD"
+        },
+        "status": "complete"
+      },
       "uncertainty": {
         "assumptions": [
           "No conditional incentive is included in the advertised price."
@@ -3835,7 +3961,7 @@
           "currency": "USD"
         },
         "availability": "generally_available",
-        "includes_required_dealer_charges": true,
+        "includes_required_dealer_charges": false,
         "valid_until": "2026-10-27T12:00:00Z"
       },
       "availability": {

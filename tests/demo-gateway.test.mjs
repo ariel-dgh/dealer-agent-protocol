@@ -333,3 +333,22 @@ test("pricing summaries do not garble eligibility text", async () => {
   assert.match(textSummary, /Military appreciation incentive discount \$500\.00; eligibility: Dealer verification of current or qualifying prior service is required\./);
   assert.match(textSummary, /synthetic/i);
 });
+
+test("pricing states a dealer total that adds up, or none at all", async () => {
+  const get = (rooftop_id, vehicle_id) => call("dealeragent.pricing.get_disclosure", { organization_id: ORG, rooftop_id, vehicle_id });
+  const added = await get(DOWNTOWN, "veh.2026-004");
+  assertValid("pricing.schema.json#/$defs/pricingDisclosure", added.structuredContent);
+  assert.deepEqual(added.structuredContent.total_before_government_charges, { status: "complete", amount: { amount_minor: 3649500 + 99500 + 149500, currency: "USD" } });
+  assert.match(added.content[0].text, /Dealer total before taxes and government charges: \$38,985/);
+  const included = await get(DOWNTOWN, "veh.2026-001");
+  assert.deepEqual(included.structuredContent.total_before_government_charges.amount, included.structuredContent.advertised_price.amount);
+  const fixture = JSON.parse(readFileSync(new URL("../deployment/cloudflare/demo-fixture.json", import.meta.url), "utf8"));
+  const stale = Object.values(fixture.pricing).filter((item) => item.freshness.state === "stale");
+  assert.ok(stale.length);
+  for (const item of stale) {
+    const result = await get(item.rooftop_id, item.vehicle_id);
+    if (result.isError) continue;
+    assert.equal(result.structuredContent.total_before_government_charges.status, "incomplete");
+    assert.match(result.content[0].text, /No complete dealer total/);
+  }
+});

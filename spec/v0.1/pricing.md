@@ -38,9 +38,14 @@ payee, taxable status when known, and whether already included in the advertised
 price. An implementation [DAP-PR-002] MUST NOT omit a mandatory dealer charge merely because
 the website displays it in a disclaimer.
 
+A charge that every buyer must pay belongs here even when it is called an
+add-on, package, market adjustment, or installed accessory. `charge_type`
+SHOULD identify document processing, electronic filing, installed items, and
+dealer price adjustments, because jurisdictions treat them differently.
+
 ### 3.3 Conditional adjustments
 
-Rebates, discounts, surcharges, required add-ons, financing conditions, loyalty,
+Rebates, discounts, surcharges, conditionally required add-ons, financing conditions, loyalty,
 conquest, military, first-responder, college-graduate, residency, and trade
 conditions are separate adjustments. Each includes:
 
@@ -66,6 +71,36 @@ Taxes, title, registration, inspection, and similar government charges are:
 - `not_applicable` with basis.
 
 Unknown is a valid result. Zero is not a substitute for unknown.
+
+### 3.5 Total before government charges
+
+> **Proposed.** Open for public comment until at least January 5, 2027:
+> https://github.com/arielcoro/dealer-agent-protocol/issues/3
+
+`total_before_government_charges` answers the question shoppers ask first: what
+does this vehicle cost any buyer before taxes and government charges? It needs
+no buyer data. The field is optional in version 0.1, and gateways SHOULD supply it.
+
+When `status` is `complete`, the dealer attests that every charge it requires of
+all buyers, including installed items, is in the total. The `amount`
+[DAP-PR-004] MUST equal `advertised_price.amount` plus every required dealer
+charge whose `included_in_advertised_price` is false, in one currency. It
+[DAP-PR-005] MUST NOT be reduced by a rebate or any other conditional adjustment.
+
+When the dealer has not made that attestation, or the price is stale, `status`
+[DAP-PR-006] MUST be `incomplete` with a reason and no amount. A gateway
+[DAP-PR-007] MUST NOT infer completeness from an empty or short charge list.
+
+A client that shows the amount [DAP-PR-008] MUST say that taxes and government
+charges are excluded, and [DAP-PR-009] MUST NOT call it an out-the-door price. When the field
+is absent or incomplete, a client may add up disclosed amounts, but
+[DAP-PR-010] MUST NOT present the result as the dealer's complete total.
+
+This is a protocol term, not a legal one. A jurisdiction may define "total
+price" differently, for example by excluding a document processing charge.
+Deployers use the itemized charges to produce any legally required figure and
+[DAP-PR-011] MUST NOT label this field with a statutory term unless it meets
+that definition.
 
 ## 4. Legal context
 

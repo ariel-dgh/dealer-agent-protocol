@@ -157,6 +157,15 @@ def main() -> int:
             "$0" in claim for claim in vector.get("required_answer_facts", [])
         ):
             failures.append(f"{vector_path.relative_to(ROOT)}: unknown government charges were upgraded to zero")
+        total = facts.get("total_before_government_charges", {})
+        if total.get("status") == "complete":
+            expected = facts["advertised_price_minor"] + sum(
+                charge["amount_minor"]
+                for charge in facts["required_dealer_charges"]
+                if not charge["included_in_advertised_price"]
+            )
+            if total.get("amount_minor") != expected:
+                failures.append(f"{vector_path.relative_to(ROOT)}: total before government charges does not match its parts")
         for adjustment in facts.get("conditional_adjustments", []):
             if not adjustment.get("eligibility") or not adjustment.get("stacking"):
                 failures.append(f"{vector_path.relative_to(ROOT)}: conditional adjustment lacks eligibility or stacking")

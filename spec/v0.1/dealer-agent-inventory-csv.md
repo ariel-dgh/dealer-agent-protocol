@@ -33,6 +33,7 @@ This document is normative. It defines the minimum zero-server inventory feed us
 | `advertised_price_minor` | integer | Generally available advertised price in minor units. |
 | `currency` | ISO 4217 | Currency for every monetary column; `USD` by default only when explicitly configured. |
 | `required_dealer_charges_json` | JSON array | Itemized labels, amounts, payees, required status, and inclusion in advertised price. |
+| `total_before_government_charges_minor` | integer | Optional dealer-attested total defined in `pricing.md` section 3.5. Empty means incomplete, never zero. |
 | `conditional_adjustments_json` | JSON array | Discounts or surcharges with eligibility and stacking rules. |
 | `government_charges_status` | enum | `unknown`, `estimated`, `calculated`, or `not_applicable`. |
 | `availability_status` | enum | `available`, `unavailable`, `in_transit`, `reserved`, or `unknown`; asserted only in CSV. |
@@ -58,4 +59,4 @@ that default explicitly.
 
 ## Example
 
-See [`examples/csv/example-inventory.csv`](examples/csv/example-inventory.csv). Adapters [DAP-CSV-002] MUST reject invalid JSON cells, duplicate `(rooftop_id, vin)` rows, invalid VINs, negative monetary amounts, negative odometers, and timestamps in the future beyond configured clock skew.
+See [`examples/csv/example-inventory.csv`](examples/csv/example-inventory.csv). Adapters [DAP-CSV-002] MUST reject invalid JSON cells, duplicate `(rooftop_id, vin)` rows, invalid VINs, negative monetary amounts, totals that do not equal their itemized parts, negative odometers, and timestamps in the future beyond configured clock skew.

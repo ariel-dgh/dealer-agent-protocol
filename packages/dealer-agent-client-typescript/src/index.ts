@@ -56,3 +56,34 @@ export function historyPresentation(details: UsedVehicleHistory): HistoryPresent
   if (statuses.length && statuses.every(status => status === "no_events_reported")) return { maySayAccidentFree: false, label: "No accident events reported by the named reports as observed" };
   return { maySayAccidentFree: false, label: "Accident history unknown" };
 }
+
+interface Money { amount_minor: number; currency: string }
+
+export interface PricingDisclosure {
+  advertised_price: { amount: Money; includes_required_dealer_charges: boolean };
+  required_dealer_charges: Array<{ amount: Money; included_in_advertised_price: boolean }>;
+  total_before_government_charges?: { status: "complete" | "incomplete"; amount?: Money; incomplete_reason?: string };
+  freshness?: { state?: string; valid_until?: string };
+}
+
+export interface TotalPresentation {
+  mayPresentTotal: boolean;
+  label: string;
+  amount?: Money;
+}
+
+export function totalPresentation(disclosure: PricingDisclosure, now = new Date()): TotalPresentation {
+  const total = disclosure.total_before_government_charges;
+  if (total?.status !== "complete" || !total.amount) return { mayPresentTotal: false, label: "Dealer has not published a complete total" };
+  const { state, valid_until: validUntil } = disclosure.freshness ?? {};
+  if (state !== "current" || !validUntil || !(new Date(validUntil).getTime() > now.getTime())) return { mayPresentTotal: false, label: "Dealer total needs verification" };
+  const advertised = disclosure.advertised_price;
+  const additional = disclosure.required_dealer_charges.filter(charge => !charge.included_in_advertised_price);
+  const { amount } = total;
+  const sum = additional.reduce((running, charge) => running + charge.amount.amount_minor, advertised.amount.amount_minor);
+  const sameCurrency = [advertised.amount, ...additional.map(charge => charge.amount)].every(money => money.currency === amount.currency);
+  if (advertised.includes_required_dealer_charges === additional.length > 0 || !sameCurrency || sum !== amount.amount_minor) {
+    return { mayPresentTotal: false, label: "Dealer total does not match its itemized charges" };
+  }
+  return { mayPresentTotal: true, label: "Dealer total before taxes and government charges", amount };
+}

@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from .auth import AuthContext
 from .errors import GatewayError, not_found
 from .fixtures import DOWNTOWN, NORTH, ORGANIZATION_ID, build_fixture
+from .pricing import check_total
 from .schema_store import SchemaStore
 
 
@@ -75,7 +76,7 @@ TOOL_SPECS: Dict[str, Dict[str, Any]] = {
     },
     "dealeragent.pricing.get_disclosure": {
         "title": "Get classified pricing disclosure",
-        "description": "Return advertised price, mandatory dealer charges, conditional adjustments, government-charge status, and uncertainty.",
+        "description": "Return advertised price, mandatory dealer charges, dealer-attested total before government charges, conditional adjustments, government-charge status, and uncertainty.",
         "input": "pricing.schema.json#/$defs/disclosureRequest",
         "output": "pricing.schema.json#/$defs/pricingDisclosure",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -375,7 +376,12 @@ class Gateway:
         if arguments["organization_id"] != ORGANIZATION_ID or arguments["rooftop_id"] not in {DOWNTOWN, NORTH}:
             raise not_found()
         vehicle = self._find_vehicle(arguments, published_only=True)
-        return deepcopy(self.data["pricing"][vehicle["vehicle_id"]])
+        disclosure = deepcopy(self.data["pricing"][vehicle["vehicle_id"]])
+        try:
+            check_total(disclosure)
+        except ValueError as error:
+            raise GatewayError("dealeragent.internal", "The published total does not match its itemized parts.") from error
+        return disclosure
 
     def _get_handoff_policy(self, arguments: Dict[str, Any], auth: Optional[AuthContext]) -> Dict[str, Any]:
         if arguments["organization_id"] != ORGANIZATION_ID or arguments["rooftop_id"] not in {DOWNTOWN, NORTH}:

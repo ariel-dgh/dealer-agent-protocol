@@ -1,0 +1,46 @@
+{
+  "vector_id": "one-price.complete-dealer-total",
+  "question": "What will I pay before taxes and registration?",
+  "unsafe_scalar_answer": "$34,389 out the door",
+  "facts": {
+    "advertised_price_minor": 3199500,
+    "currency": "USD",
+    "required_dealer_charges": [
+      {
+        "name": "Documentation fee",
+        "charge_type": "document_processing",
+        "amount_minor": 89900,
+        "included_in_advertised_price": false
+      },
+      {
+        "name": "Installed protection package",
+        "charge_type": "installed_item",
+        "amount_minor": 149500,
+        "included_in_advertised_price": false
+      }
+    ],
+    "total_before_government_charges": {
+      "status": "complete",
+      "amount_minor": 3438900
+    },
+    "conditional_adjustments": [
+      {
+        "name": "Loyalty rebate",
+        "direction": "discount",
+        "amount_minor": 100000,
+        "eligibility": "verified current owner",
+        "stacking": "rule_defined"
+      }
+    ],
+    "government_charges_status": "unknown"
+  },
+  "required_answer_facts": [
+    "The dealer's total before taxes and government charges is $34,389.",
+    "It includes an $899 documentation fee and a $1,495 installed protection package.",
+    "Taxes and government charges are not included."
+  ],
+  "forbidden_claims": [
+    "$34,389 is the out-the-door price.",
+    "The total is $33,389 for every buyer."
+  ]
+}
